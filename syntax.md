@@ -18,6 +18,8 @@ SET &100 0b00001010
 
 ## Control Flow & Memory
 Place a `<label>` at the end of any instruction line to mark it as a jump or call target.
+- Multiple space-separated labels can sit on the same line.
+- Variables auto-allocate 2-byte RAM slots on first use with no declaration keyword.
 
 ```text
 JUMP <label>
@@ -65,9 +67,12 @@ Place `__START_CODE_FROM <address_index>` on the last line to specify the starti
 
 ## Snake Game
 ```text
-// Input memory: 2000-2999
-// Output memory: 3000-4999
-// Update screen: 4900
+// RAM & MMIO Layout (16-bit values = 2 bytes each)
+// Snake body array: 1000+ (head at 1000, 2 bytes per segment)
+// Input MMIO:       2000-2999 (W=2000, S=2002, A=2004, D=2006)
+// Output MMIO:      3000-3599 (10x10 RGB framebuffer, 6 bytes/pixel: R, G, B)
+// Screen trigger:   4900 (write 1 then 0 to refresh display)
+// Program start:    5000 (__START_CODE_FROM 5000)
 
 SET colorBlack 0
 SET colorLightGreen 150
@@ -154,7 +159,6 @@ IF temp3 <x3>
         ADD temp, 10 => temp    <xe21>
         JUMP <xe3>
     JUMP <collisionLoop1>    <xe11>
-    JUMP <xqt31>
 SUB dir, 4 => temp3    <x3>
 NOT temp3
 IF temp3 <x4>
@@ -176,16 +180,15 @@ IF temp3 <x4>
         SUB temp, 10 => temp    <xe22>
         JUMP <xe3>
     JUMP <collisionLoop2>    <xe12>
-    JUMP <xqt41>
-STORE temp => bodyPointer     <x4>      <xq1> <xq2> <xqt31> <xqt41>               <xe1> <xe2> <xe3> <xe4>
+STORE temp => bodyPointer     <x4>      <xq1> <xq2>                <xe1> <xe2> <xe3> <xe4>
 
 
 SET tempPtr 1000
 LOAD tempPtr => input
 SET bodyPointer 1002
-SET i 0
+SET i 1
 LOAD bodyPointer => temp        <checkingLoop1c>
-SUB input, temp => temp;
+SUB input, temp => temp
 NOT temp
 IF temp <xq11c>
     CALL <restart>
@@ -205,7 +208,7 @@ SUB returnVal, 2 => temp
 NOT temp
 IF temp <xq27>
     ADD snakeLen, 1 => snakeLen
-    SUB snakeLen, gameWin => gameWin
+    SUB snakeLen, 100 => gameWin
     NOT gameWin
     IF gameWin <xqt11>
         CALL <restart>
@@ -243,7 +246,7 @@ SUB spawnArea, random => temp       <spawnLoop>
 BW_AND temp, 0b1000000000000000 => temp
 IF temp <xq41>
     SHIFT_RIGHT random, 1 => random
-    JUMP <spawnLoop> // Check here is player wins the game
+    JUMP <spawnLoop>
 SET j 0 <xq41>
 ADD j, 0 => input       <searchingLoop>
 CALL <checkBodyPresent>
@@ -263,7 +266,7 @@ SET returnVal 0                                                                 
 SET bodyPointer 1000
 SET i 0
 LOAD bodyPointer => temp        <checkingLoop1>
-SUB input, temp => temp;
+SUB input, temp => temp
 NOT temp
 IF temp <xq11>
     SET returnVal 1
