@@ -38,7 +38,7 @@ This project is a full-stack **Hardware–Software Co-Design** build that goes f
 
 ### Internal CPU Units
 - **Buses:** 16-bit Address Bus, 8-bit Data Bus, and Control Buses driven by the Control Unit.
-- **ALU:** Two 16-bit operand registers, 4-bit instruction register, 16-bit output, and 8-bit flag register. Supports addition, subtraction, multiplication *(inferred as a hardware `DSP48E1` slice during Vivado synthesis)*, increment, decrement, negation, NOT, complement, bitwise shifts, and standard bitwise operations.
+- **ALU:** Two 16-bit operand registers, 4-bit instruction register, 16-bit output, and 8-bit flag output. Supports addition, subtraction, multiplication *(inferred as a hardware `DSP48E1` slice during Vivado synthesis)*, increment, decrement, negation, NOT, complement, bitwise shifts, and standard bitwise operations.
 - **Program Counter (`PC`):** Points to the current instruction address in RAM.
 - **Stack Pointer (`SP`):** Tracks return addresses in RAM for nested function calls (`CALL` / `RETURN`).
 - **LFSR (Linear Feedback Shift Register):** Hardware pseudo-random number generator supporting the `RAND` instruction.
