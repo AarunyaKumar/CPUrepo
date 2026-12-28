@@ -12,7 +12,7 @@ This project is a full-stack **Hardware–Software Co-Design** build that goes f
 
 ---
 
-![Snake Game Demo](assets/Snake.gif)
+![Snake Game Demo](assets/snake.gif)
 
 ---
 
